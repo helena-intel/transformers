@@ -30,6 +30,7 @@ class ExportFormat(Enum):
     EXECUTORCH = "executorch"
     DYNAMO = "dynamo"
     ONNX = "onnx"
+    OPENVINO = "openvino"
 
 
 @dataclass
@@ -147,6 +148,30 @@ class OnnxConfig(DynamoConfig):
     optimize: bool = True
     export_params: bool = True
     keep_initializers_as_inputs: bool = False
+
+
+@dataclass
+class OpenVINOConfig(DynamoConfig):
+    """
+    Configuration class for exporting models to OpenVINO IR format.
+
+    Inherits all fields from [`DynamoConfig`] (`dynamic`, `strict`,
+    `dynamic_shapes`, `prefer_deferred_runtime_asserts_over_guards`).
+
+    Args:
+        output_path (`str` or `PathLike`, *optional*):
+            Output directory for the OpenVINO IR files (`.xml` + `.bin`).
+            When `None` (default) the exported model is kept in memory as an
+            `ov.Model` and not written to disk.
+        compress_to_fp16 (`bool`, *optional*, defaults to `False`):
+            Compress model weights to FP16 during serialization. Only applies
+            when `output_path` is set.
+    """
+
+    export_format: ExportFormat = ExportFormat.OPENVINO
+
+    output_path: str | PathLike | None = None
+    compress_to_fp16: bool = False
 
 
 @dataclass

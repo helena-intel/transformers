@@ -22,18 +22,21 @@ from .configs import ExportConfigMixin, ExportFormat
 from .exporter_dynamo import DynamoConfig, DynamoExporter
 from .exporter_executorch import ExecutorchConfig, ExecutorchExporter
 from .exporter_onnx import OnnxConfig, OnnxExporter
+from .exporter_openvino import OpenVINOConfig, OpenVINOExporter
 
 
 AUTO_EXPORTER_MAPPING = {
     "executorch": ExecutorchExporter,
     "dynamo": DynamoExporter,
     "onnx": OnnxExporter,
+    "openvino": OpenVINOExporter,
 }
 
 AUTO_EXPORT_CONFIG_MAPPING = {
     "executorch": ExecutorchConfig,
     "dynamo": DynamoConfig,
     "onnx": OnnxConfig,
+    "openvino": OpenVINOConfig,
 }
 
 logger = logging.get_logger(__name__)

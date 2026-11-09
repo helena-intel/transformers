@@ -60,7 +60,7 @@ if is_torch_available():
     import torch
     from torch.export import ExportedProgram
 
-    from ..cache_utils import Cache
+    from ..cache_utils import Cache, DynamicLayer
     from ..modeling_utils import PreTrainedModel
 
 
@@ -232,23 +232,17 @@ def patch_forward_signature(model: PreTrainedModel, inputs: dict[str, Any], outp
 
 @register_patch(
     "dynamo",
+    "transformers.cache_utils.DynamicSlidingWindowLayer.update",
     "transformers.cache_utils.DynamicSlidingWindowLayer.get_mask_sizes",
     "transformers.cache_utils.DynamicSlidingWindowLayer.get_seq_length",
 )
-def _patch_sliding_window_length(original):
-    """Read a growing sliding layer's length off its keys tensor instead of its own counter.
+def _patch_sliding_window_layer(original):
+    """Trace sliding-window cache layers as a full `DynamicLayer`; the sliding mask still applies the window.
 
-    The python-int counter is baked as a constant, pinning the graph to the traced step (a tree-spec
-    `cumulative_length` mismatch). Below the window `keys.shape[-2]` is the same quantity, and symbolic.
+    A trace bakes in the sliding layer's Python token counter and its cut to the window, so the exported decode breaks
+    past the window. Temporary: it goes once huggingface/transformers#49542 keeps sliding-window decode on one graph.
     """
-
-    def patch(self, *args, **kwargs):
-        keys = getattr(self, "keys", None)
-        cached = keys.shape[-2] if keys is not None else 0
-        with patch_attributes([(self, "cumulative_length", lambda _original: cached)]):
-            return original(self, *args, **kwargs)
-
-    return patch
+    return getattr(DynamicLayer, original.__name__)
 
 
 @register_patch("dynamo", "transformers.models.nllb_moe.modeling_nllb_moe.NllbMoeTop2Router._cast_classifier")

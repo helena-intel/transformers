@@ -213,6 +213,7 @@ def _merge_decode_calls(decode_calls: list[dict]) -> dict:
 
     concat_along("input_ids", 1)
     concat_along("inputs_embeds", 1)
+    concat_along("audio_latents", 1)
     concat_along("cache_position", 0)
     # `[batch, seq]` or `[n_axes, batch, seq]` (m-rope): the sequence axis is last in both.
     concat_along("position_ids", -1)
